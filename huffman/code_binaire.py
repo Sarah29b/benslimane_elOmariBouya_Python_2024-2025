@@ -79,8 +79,8 @@ class CodeBinaire:
                 raise AuMoinsUnBitErreur("Un code binaire doit posséder au moins un bit")
             del self._bits[index]
         elif isinstance(index, slice):
-            new_bits = self._bits[:index.start] + self._bits[index.stop:]
-            if len(new_bits) == 0:
+            new_bits = self._bits[:index.start]  # Ne garde que les premiers bits
+            if not new_bits:  # Vérifie qu'on n'a pas supprimé tous les bits
                 raise AuMoinsUnBitErreur("Un code binaire doit posséder au moins un bit")
             self._bits = new_bits
         else:
