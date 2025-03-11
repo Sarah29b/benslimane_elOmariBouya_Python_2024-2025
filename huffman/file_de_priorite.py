@@ -63,6 +63,13 @@ class FileDePriorite:
         """Permet d'itérer sur les éléments du plus prioritaire au moins prioritaire."""
         return iter(self.file)
 
+    
+    def __eq__(self, other):
+        """Vérifie si deux files de priorités sont égales."""
+        if not isinstance(other, FileDePriorite):
+            return False
+        return self.file == other.file
+
     def __repr__(self):
         """Représentation formelle de la file permettant de la recréer."""
         return f"FileDePriorite({self.file})"

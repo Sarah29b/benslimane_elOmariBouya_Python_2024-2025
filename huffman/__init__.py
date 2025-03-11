@@ -1,3 +1,3 @@
-from huffman import code_binaire
-from huffman import compteur 
-from huffman import file_de_priorite
+from .code_binaire import *
+from .compteur import *
+from .file_de_priorite import *
