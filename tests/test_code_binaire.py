@@ -39,3 +39,37 @@ def test_suppression():
     print(cb.bits)
     assert cb.bits == (Bit.BIT_0,)
 
+def test_plus():
+    code_binaire_1 = CodeBinaire(Bit.BIT_0)
+    code_binaire_2 = CodeBinaire(Bit.BIT_1)
+    assert code_binaire_1 + code_binaire_2 == CodeBinaire(Bit.BIT_0,Bit.BIT_1)
+    with pytest.raises(TypeError):
+    	code_binaire_1 + "pas un code binaire"
+    	
+def test_len():
+    #par codes binaires créés à partir de bits
+    assert len(CodeBinaire(Bit.BIT_0)) == 1
+    assert len(CodeBinaire(Bit.BIT_0, Bit.BIT_1)) == 2
+    
+    #par ajout de bits 
+    code_binaire = CodeBinaire(Bit.BIT_0)
+    code_binaire.ajouter(Bit.BIT_1)
+    assert len(code_binaire) == 2
+    
+    #par concaténation de code binaire
+    code_binaire_plus = code_binaire + CodeBinaire(Bit.BIT_0, Bit.BIT_1)
+    assert len(code_binaire_plus) == 4
+    
+def test_suppression_trop_de_bits():
+    code_binaire = CodeBinaire(Bit.BIT_0)
+    with pytest.raises(AuMoinsUnBitErreur):
+        del code_binaire[0]
+        
+def test_representation_formelle():
+    code_binaire = CodeBinaire(Bit.BIT_0, Bit.BIT_1)
+    assert eval(repr(code_binaire)) == code_binaire
+
+def test_representation_informelle():
+    code_binaire = CodeBinaire(Bit.BIT_0, Bit.BIT_1)
+    assert str(code_binaire) == "01"
+
