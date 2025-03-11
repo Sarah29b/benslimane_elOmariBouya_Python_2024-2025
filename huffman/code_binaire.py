@@ -98,7 +98,7 @@ class CodeBinaire:
 
     def __repr__(self):
         """Représentation évaluable de l'objet."""
-        return f"CodeBinaire({', '.join(repr(bit) for bit in self._bits)})"
+        return f"CodeBinaire({', '.join(f'Bit.{bit.name}' for bit in self._bits)})"
 
     def __str__(self):
         """Représentation sous forme d'une suite de 0 et 1."""
