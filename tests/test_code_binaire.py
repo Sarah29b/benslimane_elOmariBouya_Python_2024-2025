@@ -2,74 +2,99 @@
 # @u:file test_code_binaire.py
 
 import pytest
-from huffman.code_binaire import Bit, CodeBinaire, AuMoinsUnBitErreur
+from huffman.code_binaire import *
 
-def test_egalite_code_binaire():
-    assert CodeBinaire(Bit.BIT_0) == CodeBinaire(Bit.BIT_0)
-    assert CodeBinaire(Bit.BIT_0, Bit.BIT_1) == CodeBinaire(Bit.BIT_0, Bit.BIT_1)
-    assert CodeBinaire(Bit.BIT_0) != CodeBinaire(Bit.BIT_1)
+@pytest.mark.parametrize("code_binaire_1, code_binaire_2, resultat",
+                         [(CodeBinaire(Bit.BIT_0), CodeBinaire(Bit.BIT_0), True),
+                          (CodeBinaire(Bit.BIT_1), CodeBinaire(Bit.BIT_1), True),
+                          (CodeBinaire(Bit.BIT_1), CodeBinaire(Bit.BIT_0), False),
+                          (CodeBinaire(Bit.BIT_1, Bit.BIT_0), CodeBinaire(Bit.BIT_1, Bit.BIT_0), True),
+                          (CodeBinaire(Bit.BIT_1, Bit.BIT_1), CodeBinaire(Bit.BIT_1, Bit.BIT_0), False),
+                        ])
+def test_egalite(code_binaire_1, code_binaire_2, resultat):
+    assert (code_binaire_1 == code_binaire_2) == resultat
 
-def test_ajout_bit():
+
+def test_ajoute_bien_a_la_fin():
     c = CodeBinaire(Bit.BIT_0)
     c.ajouter(Bit.BIT_1)
-    assert c.bits == (Bit.BIT_0, Bit.BIT_1)
+    assert c[len(c)-1] == Bit.BIT_1
 
-def test_index_lecture():
-    c = CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0, Bit.BIT_1)
-    assert c[0] == Bit.BIT_0
-    assert c[1] == Bit.BIT_1
-    assert c[1:] == CodeBinaire(Bit.BIT_1, Bit.BIT_0, Bit.BIT_1)
-    assert c[:] == CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0, Bit.BIT_1)
+@pytest.mark.parametrize("code_binaire, indice_slice, resultat",
+                         [(CodeBinaire(Bit.BIT_0), 0, Bit.BIT_0),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1), 1, Bit.BIT_1),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1), -1, Bit.BIT_1),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1), -2, Bit.BIT_0),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(0,1), CodeBinaire(Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(1,3), CodeBinaire(Bit.BIT_1,Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(None,None), CodeBinaire(Bit.BIT_0, Bit.BIT_1,Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(None,-1), CodeBinaire(Bit.BIT_0, Bit.BIT_1)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(-2, None), CodeBinaire(Bit.BIT_1, Bit.BIT_0)),
+                        ])
+def test_get(code_binaire, indice_slice, resultat):
+    assert code_binaire[indice_slice] == resultat
 
-def test_index_ecriture():
-    cb = CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_1)
-    cb[0] = Bit.BIT_1
-    assert cb[0] == Bit.BIT_1
-    cb[:] = CodeBinaire(Bit.BIT_0, Bit.BIT_0)
-    assert cb.bits == (Bit.BIT_0, Bit.BIT_0)
-    cb[:] = CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0)
-    assert cb == CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0)
+@pytest.mark.parametrize("code_binaire, indice_slice, bit_bits_ou_code_binaire, resultat",
+                         [(CodeBinaire(Bit.BIT_0), 0, Bit.BIT_1, CodeBinaire(Bit.BIT_1)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), 1, Bit.BIT_0, CodeBinaire(Bit.BIT_0, Bit.BIT_0, Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(0,2), [Bit.BIT_1, Bit.BIT_0], CodeBinaire(Bit.BIT_1, Bit.BIT_0, Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(0,2), CodeBinaire(Bit.BIT_1, Bit.BIT_0), CodeBinaire(Bit.BIT_1, Bit.BIT_0, Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(0,2), [Bit.BIT_1, Bit.BIT_1, Bit.BIT_0], CodeBinaire(Bit.BIT_1, Bit.BIT_1, Bit.BIT_0, Bit.BIT_0)),                        
+                        ])    
+def test_set(code_binaire, indice_slice, bit_bits_ou_code_binaire, resultat):
+    code_binaire[indice_slice] = bit_bits_ou_code_binaire
+    assert code_binaire == resultat
 
-def test_suppression():
-    cb = CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_1)
-    del cb[1]
-    assert cb.bits == (Bit.BIT_0, Bit.BIT_1)
-    cb = CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_1)
-    del cb[1:]
-    print(cb.bits)
-    assert cb.bits == (Bit.BIT_0,)
+@pytest.mark.parametrize("code_binaire, indice_slice, resultat",
+                         [(CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), 0, CodeBinaire(Bit.BIT_1, Bit.BIT_0)),
+                          (CodeBinaire(Bit.BIT_0, Bit.BIT_1, Bit.BIT_0), slice(1,3), CodeBinaire(Bit.BIT_0)),
+                        ])    
+def test_del(code_binaire, indice_slice, resultat):
+    del(code_binaire[indice_slice])
+    assert code_binaire == resultat
 
-def test_plus():
-    code_binaire_1 = CodeBinaire(Bit.BIT_0)
-    code_binaire_2 = CodeBinaire(Bit.BIT_1)
-    assert code_binaire_1 + code_binaire_2 == CodeBinaire(Bit.BIT_0,Bit.BIT_1)
-    with pytest.raises(TypeError):
-    	code_binaire_1 + "pas un code binaire"
-    	
-def test_len():
-    #par codes binaires créés à partir de bits
-    assert len(CodeBinaire(Bit.BIT_0)) == 1
-    assert len(CodeBinaire(Bit.BIT_0, Bit.BIT_1)) == 2
-    
-    #par ajout de bits 
-    code_binaire = CodeBinaire(Bit.BIT_0)
-    code_binaire.ajouter(Bit.BIT_1)
-    assert len(code_binaire) == 2
-    
-    #par concaténation de code binaire
-    code_binaire_plus = code_binaire + CodeBinaire(Bit.BIT_0, Bit.BIT_1)
-    assert len(code_binaire_plus) == 4
-    
-def test_suppression_trop_de_bits():
-    code_binaire = CodeBinaire(Bit.BIT_0)
+@pytest.mark.parametrize("code_binaire_1, code_binaire_2, resultat",
+                         [(CodeBinaire(Bit.BIT_0), CodeBinaire(Bit.BIT_1), CodeBinaire(Bit.BIT_0, Bit.BIT_1)),
+                          (CodeBinaire(Bit.BIT_1), CodeBinaire(Bit.BIT_0), CodeBinaire(Bit.BIT_1, Bit.BIT_0))
+                        ])    
+def test_concatenation(code_binaire_1, code_binaire_2, resultat):
+    assert code_binaire_1 + code_binaire_2 == resultat
+
+
+
+@pytest.mark.parametrize("code_binaire, longueur",
+                         [(CodeBinaire(Bit.BIT_0), 1),
+                          (CodeBinaire(Bit.BIT_1, Bit.BIT_0), 2),
+                        ])        
+def test_longueur_apres_creation(code_binaire, longueur):
+    assert len(code_binaire) == longueur
+
+def test_longueur_apres_ajout():
+    c = CodeBinaire(Bit.BIT_0)
+    l = len(c)
+    c.ajouter(Bit.BIT_0)
+    assert len(c) == l+1
+
+def test_del_au_moins_bit_erreur():
     with pytest.raises(AuMoinsUnBitErreur):
-        del code_binaire[0]
-        
-def test_representation_formelle():
-    code_binaire = CodeBinaire(Bit.BIT_0, Bit.BIT_1)
+        c = CodeBinaire(Bit.BIT_0)
+        del c[0] 
+
+@pytest.mark.parametrize("code_binaire", [CodeBinaire(Bit.BIT_0), CodeBinaire(Bit.BIT_1, Bit.BIT_0)])
+def test_repr(code_binaire):
     assert eval(repr(code_binaire)) == code_binaire
 
-def test_representation_informelle():
-    code_binaire = CodeBinaire(Bit.BIT_0, Bit.BIT_1)
-    assert str(code_binaire) == "01"
+@pytest.mark.parametrize("code_binaire, string",
+                         [(CodeBinaire(Bit.BIT_0), "0"),
+                          (CodeBinaire(Bit.BIT_1), "1"),
+                          (CodeBinaire(Bit.BIT_1, Bit.BIT_0), "10"),
+                        ])     
+def test_str(code_binaire, string):
+    assert str(code_binaire) == string
 
+def test_type_erreur():
+    with pytest.raises(TypeError):
+        CodeBinaire(Bit.BIT_0) + 1
+
+def test_add():
+    assert CodeBinaire(Bit.BIT_0) + CodeBinaire(Bit.BIT_1) == CodeBinaire(Bit.BIT_0,Bit.BIT_1)        

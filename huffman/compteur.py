@@ -13,20 +13,30 @@ des éléments hashables
 le compteur à sa création
     """
     def __init__(self, val_init: dict[T, int] = None):
-        self._compt = {key: value for key, value in (val_init or {}).items()}
-        
+        """
+        initialise le compteur
+        """
+        self._compt = dict((val_init or {}).items())
+
     def incrementer(self, element: T) -> None:
+        """
+        augmente le nb d'occurence d'un élément
+        """
         self._compt[element] = self._compt.get(element, 0) + 1
 
     def fixer(self, element: T, nb_occurences: int) -> None:
+        """
+        fixe le nb occ
+        """
         self._compt[element] = nb_occurences
 
     def nb_occurrences(self, element: T) -> int:
+        """ donne le nb occ"""
         return self._compt.get(element, 0)
 
     @property
     def elements(self) -> set[T]:
-        """Propriété qui retourne l'ensemble des éléments présents dans le compteur."""
+        """ retourne tous les éléments"""
         return set(self._compt.keys())
 
     def elements_moins_frequents(self) -> set[T]:
@@ -39,7 +49,6 @@ le compteur à sa création
         occurence_min = min(self._compt.values())
         return {el for el, occ in self._compt.items() if occ == occurence_min}
 
-
     def elements_plus_frequents(self) -> set[T]:
         """retourne tous les elements les plus frequents
 
@@ -50,7 +59,6 @@ le compteur à sa création
         occurence_max = max(self._compt.values())
         return {elem for elem, occ in self._compt.items() if occ == occurence_max}
 
-
     def elements_par_nb_occurrences(self) -> dict[int, set[T]]:
         """retourne pour chaque nombre d'occurences présents dans compteur
 les éléments qui ont ces nombres d'occurences
@@ -58,11 +66,26 @@ les éléments qui ont ces nombres d'occurences
         resultat: un dictionnaire dont les clés sont les nombres d'occurences
 et les valeurs des ensembles d'éléments qui ont ce nombre d'occurences"""
         occurences = {}
-        for el, occ in self._compt.items():
+        for elem, occ in self._compt.items():
             if occ not in occurences:
                 occurences[occ] = set()
-            occurences[occ].add(el)
+            occurences[occ].add(elem)
         return occurences
+
+    def __iter__(self):
+        """Permet d'itérer sur les éléments du plus prioritaire au moins prioritaire."""
+        return iter(self._compt)
+
+    
+    def __eq__(self, other):
+        """Vérifie si deux files de priorités sont égales."""
+        if not isinstance(other, Compteur):
+            return False
+        return self._compt == other._compt
+
+    def __repr__(self):
+        return f"Compteur({self._compt})"
+
 
 def main():
     """Tests unitaires du module"""
@@ -85,7 +108,7 @@ def main():
     cpt1.incrementer('d')
 
     ok_ko(Compteur.nb_occurrences, 2, cpt1, 'a')
-    ok_ko(lambda x: x.elements, {'a', 'b', 'c', 'd'}, cpt1)
+    ok_ko(Compteur.elements, {'a', 'b', 'c', 'd'}, cpt1)
     ok_ko(Compteur.elements_moins_frequents, {'b', 'd'}, cpt1)
     ok_ko(Compteur.elements_plus_frequents, {'c'}, cpt1)
     ok_ko(Compteur.elements_par_nb_occurrences, {1: {'b', 'd'}, 2: {'a'}, 3: {'c'}}, cpt1)

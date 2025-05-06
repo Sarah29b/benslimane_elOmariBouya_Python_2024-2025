@@ -1,61 +1,59 @@
 #!/usr/bin/env python3
+""" Module proposant la classe ArbreHuffman"""
+
 class ArbreHuffmanErreur(Exception):
-    """Exception générale pour les erreurs liées à l'arbre d'Huffman."""
     pass
 
 class DoitEtreUneFeuilleErreur(ArbreHuffmanErreur):
-    """Exception levée lorsqu'une opération nécessite une feuille."""
     pass
 
 class NeDoitPasEtreUneFeuilleErreur(ArbreHuffmanErreur):
-    """Exception levée lorsqu'une opération ne doit pas être effectuée sur une feuille."""
     pass
 
 class ArbreHuffmanIncoherentErreur(ArbreHuffmanErreur):
-    """Exception levée lorsqu'un arbre d'Huffman est incohérent."""
     pass
 
 class ArbreHuffman:
-    def __init__(self, element=None, nb_occurrences=None, fils_gauche=None, fils_droit=None):
-        if (element is not None and nb_occurrences is not None) and (fils_gauche is None and fils_droit is None):
+    def __init__(self, element=None, nb_occurrences=None, fils_gauche = None, fils_droit= None):
+        if  element is not None and nb_occurrences is not None and fils_droit is None and fils_gauche is None:
             self._element = element
             self._nb_occurrences = nb_occurrences
             self._fils_gauche = None
             self._fils_droit = None
-        elif (element is None and nb_occurrences is None) and (fils_gauche is not None and fils_droit is not None):
-            if fils_gauche is fils_droit:
-                raise ArbreHuffmanIncoherentErreur("Les fils gauche et droit ne peuvent pas être identiques.")
+        elif element is None and nb_occurrences is None and fils_gauche is not None and fils_droit is not None:
+            if fils_droit is fils_gauche:
+                raise ArbreHuffmanIncoherentErreur("les fils sont identiques")
             self._element = None
-            self._nb_occurrences = fils_gauche.nb_occurrences + fils_droit.nb_occurrences
-            self._fils_gauche = fils_gauche
             self._fils_droit = fils_droit
+            self._fils_gauche = fils_gauche
+            self._nb_occurrences = fils_gauche.nb_occurrences + fils_droit.nb_occurrences
         else:
-            raise ArbreHuffmanIncoherentErreur("Mauvaise utilisation des paramètres.")
-
+            raise ArbreHuffmanIncoherentErreur("incohérence dans l'arbre")
+    
     @property
     def est_une_feuille(self):
-        return self._fils_gauche is None and self._fils_droit is None
+        return self._fils_droit is None and self._fils_gauche is None
 
     @property
     def nb_occurrences(self):
         return self._nb_occurrences
 
     @property
-    def element():
+    def element(self):
         if not self.est_une_feuille:
-            raise DoitEtreUneFeuilleErreur("Seules les feuilles possèdent un élément.")
+            raise DoitEtreUneFeuilleErreur("ce n'est pas une feuille")
         return self._element
 
     @property
     def fils_gauche(self):
         if self.est_une_feuille:
-            raise NeDoitPasEtreUneFeuilleErreur("Les feuilles n'ont pas de fils.")
+            raise NeDoitPasEtreUneFeuilleErreur("c'est une feuille")
         return self._fils_gauche
 
     @property
     def fils_droit(self):
         if self.est_une_feuille:
-            raise NeDoitPasEtreUneFeuilleErreur("Les feuilles n'ont pas de fils.")
+            raise NeDoitPasEtreUneFeuilleErreur("c'est une feuille")
         return self._fils_droit
 
     def equivalent(self, autre):
@@ -64,25 +62,39 @@ class ArbreHuffman:
         if self.est_une_feuille and autre.est_une_feuille:
             return self.element == autre.element and self.nb_occurrences == autre.nb_occurrences
         if not self.est_une_feuille and not autre.est_une_feuille:
-            return self.fils_gauche.equivalent(autre.fils_gauche) and self.fils_droit.equivalent(autre.fils_droit)
+            return self._fils_gauche.equivalent(autre._fils_gauche) and self._fils_droit.equivalent(autre._fils_droit)
         return False
-        
+
     def __lt__(self, autre):
-        return self.nb_occurrences < autre.nb_occurrences
+        """Comparaison de l'arbre courant avec un autre sur la base du nombre d'occurrences."""
+        return self._nb_occurrences < autre._nb_occurrences
 
     def __le__(self, autre):
-        return self.nb_occurrences <= autre.nb_occurrences
+        """Comparaison de l'arbre courant avec un autre sur la base du nombre d'occurrences (inférieur ou égal)."""
+        return self._nb_occurrences <= autre._nb_occurrences
+        
+    def __add__(self, autre):
+        """Permet d'utiliser l'opérateur '+' pour ajouter deux arbres."""
+        return self.add(autre)
 
     def __gt__(self, autre):
-        return self.nb_occurrences > autre.nb_occurrences
+        """Comparaison de l'arbre courant avec un autre sur la base du nombre d'occurrences (supérieur)."""
+        return self._nb_occurrences > autre._nb_occurrences
 
     def __ge__(self, autre):
-        return self.nb_occurrences >= autre.nb_occurrences
+        """Comparaison de l'arbre courant avec un autre sur la base du nombre d'occurrences (supérieur ou égal)."""
+        return self._nb_occurrences >= autre._nb_occurrences
 
-    def add(self, autre):
+    def __add__(self, autre):
         return ArbreHuffman(fils_gauche=self, fils_droit=autre)
-
+    
     def __repr__(self):
+        """Retourne une représentation en chaîne de caractères de l'arbre."""
         if self.est_une_feuille:
-            return f"Feuille({self.element}, {self.nb_occurrences})"
-        return f"Noeud({self.nb_occurrences}, {repr(self.fils_gauche)}, {repr(self.fils_droit)})"
+            return f"Feuille({self._element}, {self._nb_occurrences})"
+        return f"Noeud({self._nb_occurrences}, {repr(self._fils_gauche)}, {repr(self._fils_droit)})"
+
+    def __str__(self):
+        if self.est_une_feuille:
+            return f"{self._element} ({self._nb_occurrences})"
+        return f"({str(self._fils_gauche)} + {str(self._fils_droit)}) ({self._nb_occurrences})"
